@@ -1,0 +1,49 @@
+load("@rules_go//go:def.bzl", "go_binary", "go_library")
+load("@rules_oci//oci:defs.bzl", "oci_image", "oci_load")
+load("@rules_pkg//pkg:tar.bzl", "pkg_tar")
+load("//tools/deploy:defs.bzl", "service_config")
+
+go_library(
+    name = "api_lib",
+    srcs = ["main.go"],
+    importpath = "github.com/pranav-gandesree/learn-bazel/services/api",
+    visibility = ["//visibility:private"],
+    deps = [
+        "//libs/greeter",
+        "@com_github_rs_zerolog//log",
+    ],
+)
+
+go_binary(
+    name = "api",
+    embed = [":api_lib"],
+    visibility = ["//visibility:public"],
+)
+
+service_config(
+    name = "render",
+    svc = "api",
+    envs = ["dev", "prod"],
+)
+
+# Tar the Go binary into the path it should live at inside the container.
+pkg_tar(
+    name = "api_layer",
+    srcs = [":api"],
+    package_dir = "/usr/local/bin",
+)
+
+# Layer the tar onto a distroless base. Output is an OCI image.
+oci_image(
+    name = "image",
+    base = "@distroless_base",
+    entrypoint = ["/usr/local/bin/api"],
+    tars = [":api_layer"],
+)
+
+# `bazel run :image_load` imports the image into the local Docker daemon.
+oci_load(
+    name = "image_load",
+    image = ":image",
+    repo_tags = ["learn-bazel/api:latest"],
+)

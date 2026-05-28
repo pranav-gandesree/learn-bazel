@@ -1,0 +1,10 @@
+# CI: fast, hermetic, no stamping. Skip external/network tests.
+build:ci      --color=no --show_timestamps
+test:ci       --test_output=errors --test_tag_filters=-external
+
+# Release: stamp every build with STABLE_GIT_COMMIT (and friends).
+# Used for content-addressable image tags.
+build:release --stamp --workspace_status_command=tools/workspace_status.sh
+
+# Lint: placeholder for aspects you'd attach later.
+build:lint    --color=no

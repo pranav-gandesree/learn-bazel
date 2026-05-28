@@ -1,0 +1,4 @@
+load("@gazelle//:def.bzl", "gazelle")
+
+# gazelle:prefix github.com/pranav-gandesree/learn-bazel
+gazelle(name = "gazelle")
